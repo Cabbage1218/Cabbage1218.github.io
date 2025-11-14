@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学习行为调查问卷</title>
+  <!-- 引入Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <!-- 自定义配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#4361ee',
+            secondary: '#6c757d',
+            success: '#28a745',
+            light: '#f8f9fa',
+            dark: '#212529'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .card-shadow {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      }
+      .btn-hover {
+        @apply transition-all duration-300 hover:shadow-lg transform hover:-translate-y-0.5;
+      }
+      .option-hover {
+        @apply transition-all duration-200 hover:bg-primary/5 cursor-pointer;
+      }
+      .animate-fade {
+        animation: fadeIn 0.5s ease-in-out;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-slide {
+        animation: slideIn 0.3s ease-in-out;
+      }
+      @keyframes slideIn {
+        from { opacity: 0; transform: translateX(20px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+    }
+  </style>
+</head>
+<body class="font-sans bg-gray-50 min-h-screen flex flex-col text-dark">
+  <!-- 导航栏 -->
+  <header class="bg-white shadow-sm sticky top-0 z-50 transition-all duration-300" id="navbar">
+    <div class="container mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center">
+      <div class="flex items-center space-x-2 mb-3 md:mb-0">
+        <i class="fa fa-clipboard-check text-primary text-2xl"></i>
+        <h1 class="text-xl md:text-2xl font-bold">学习行为调查问卷</h1>
+      </div>
+      <div class="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-6">
+        <div class="flex items-center space-x-2">
+          <span class="text-sm text-secondary">进度:</span>
+          <div class="w-24 sm:w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-primary rounded-full w-0 transition-all duration-500"></div>
+          </div>
+          <span id="progress-text" class="text-sm font-medium">0/28</span>
+        </div>
+        <div class="flex items-center space-x-1 text-sm font-medium text-primary">
+          <i class="fa fa-check-circle"></i>
+          <span id="answered-count">已答: 0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="flex-grow container mx-auto px-4 py-8 flex flex-col items-center justify-center">
+    <!-- 开始页面 -->
+    <section id="start-screen" class="text-center animate-fade">
+      <div class="max-w-2xl mx-auto bg-white rounded-xl p-8 card-shadow">
+        <div class="inline-block p-4 bg-primary/10 rounded-full mb-6">
+          <i class="fa fa-question-circle text-primary text-4xl"></i>
+        </div>
+        <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold mb-4">学习行为调查</h2>
+        <p class="text-secondary mb-6">
+          欢迎参与本次学习行为调查，本问卷旨在了解你的学习习惯和行为表现。
+        </p>
+        <p class="text-secondary mb-8 text-left">
+          <i class="fa fa-info-circle text-primary mr-2"></i>
+          问卷说明：以下共28道题目，请根据你的实际情况作答。
+          每题均为单选题，每次将展示一道题目，请认真阅读并选择最符合你情况的选项。
+        </p>
+        <button id="start-btn" class="bg-primary hover:bg-primary/90 text-white font-medium py-3 px-8 rounded-lg btn-hover">
+          开始作答 <i class="fa fa-arrow-right ml-2"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- 答题页面 -->
+    <section id="quiz-screen" class="hidden w-full max-w-2xl animate-fade">
+      <div class="bg-white rounded-xl p-6 md:p-8 card-shadow">
+        <!-- 题目导航 -->
+        <div class="flex justify-between items-center mb-6 pb-3 border-b border-gray-100">
+          <span id="question-number" class="text-sm font-medium text-secondary">题目 1/28</span>
+          <span id="question-tip" class="text-xs text-gray-500">
+            <i class="fa fa-lightbulb-o mr-1"></i> 请根据实际情况选择
+          </span>
+        </div>
+        
+        <!-- 题目内容 -->
+        <div class="mb-8">
+          <h3 id="question-text" class="text-xl md:text-xl font-bold mb-8 leading-relaxed"></h3>
+          
+          <!-- 选项列表 -->
+          <div id="options-container" class="space-y-3">
+            <!-- 选项将通过JS动态生成 -->
+            <div class="flex items-center p-3 border rounded-lg option-hover animate-slide" style="animation-delay: 0.1s">
+              <input type="radio" id="option-1" name="question" value="1" class="mr-3 text-primary focus:ring-primary h-4 w-4">
+              <label for="option-1" class="flex-grow cursor-pointer">完全不符合</label>
+            </div>
+            <div class="flex items-center p-3 border rounded-lg option-hover animate-slide" style="animation-delay: 0.2s">
+              <input type="radio" id="option-2" name="question" value="2" class="mr-3 text-primary focus:ring-primary h-4 w-4">
+              <label for="option-2" class="flex-grow cursor-pointer">不太符合</label>
+            </div>
+            <div class="flex items-center p-3 border rounded-lg option-hover animate-slide" style="animation-delay: 0.3s">
+              <input type="radio" id="option-3" name="question" value="3" class="mr-3 text-primary focus:ring-primary h-4 w-4">
+              <label for="option-3" class="flex-grow cursor-pointer">一般</label>
+            </div>
+            <div class="flex items-center p-3 border rounded-lg option-hover animate-slide" style="animation-delay: 0.4s">
+              <input type="radio" id="option-4" name="question" value="4" class="mr-3 text-primary focus:ring-primary h-4 w-4">
+              <label for="option-4" class="flex-grow cursor-pointer">比较符合</label>
+            </div>
+            <div class="flex items-center p-3 border rounded-lg option-hover animate-slide" style="animation-delay: 0.5s">
+              <input type="radio" id="option-5" name="question" value="5" class="mr-3 text-primary focus:ring-primary h-4 w-4">
+              <label for="option-5" class="flex-grow cursor-pointer">完全符合</label>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 按钮区域 -->
+        <div class="flex justify-between pt-4 border-t border-gray-100">
+          <button id="prev-btn" class="hidden px-6 py-2.5 border border-gray-300 rounded-lg text-secondary hover:bg-gray-50 btn-hover">
+            <i class="fa fa-arrow-left mr-2"></i> 上一题
+          </button>
+          <div class="flex space-x-3">
+            <button id="next-btn" class="px-6 py-2.5 bg-primary text-white rounded-lg btn-hover">
+              下一题 <i class="fa fa-arrow-right ml-2"></i>
+            </button>
+            <button id="submit-btn" class="hidden px-6 py-2.5 bg-success text-white rounded-lg btn-hover">
+              提交问卷 <i class="fa fa-check ml-2"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结果页面 -->
+    <section id="result-screen" class="hidden text-center animate-fade">
+      <div class="max-w-2xl mx-auto bg-white rounded-xl p-8 card-shadow">
+        <div class="inline-block p-4 bg-success/10 rounded-full mb-6">
+          <i class="fa fa-check-circle text-success text-4xl"></i>
+        </div>
+        <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold mb-4">问卷提交成功！</h2>
+        <p class="text-secondary mb-8">
+          感谢你抽出宝贵时间参与本次学习行为调查，你的回答已成功提交。
+        </p>
+        
+        <!-- 答题统计 -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <div class="bg-gray-50 rounded-lg p-4">
+            <div class="text-sm text-secondary mb-1">总题数</div>
+            <div class="text-xl font-bold text-dark" id="total-questions">28</div>
+          </div>
+          <div class="bg-success/10 rounded-lg p-4">
+            <div class="text-sm text-success mb-1">已答题数</div>
+            <div class="text-xl font-bold text-success" id="result-answered-count">28</div>
+          </div>
+          <div class="bg-primary/10 rounded-lg p-4">
+            <div class="text-sm text-primary mb-1">平均得分</div>
+            <div class="text-xl font-bold text-primary" id="average-score">0.0</div>
+          </div>
+          <div class="bg-gray-50 rounded-lg p-4">
+            <div class="text-sm text-secondary mb-1">用时</div>
+            <div class="text-xl font-bold text-dark" id="time-spent">00:00</div>
+          </div>
+        </div>
+        
+        <!-- 得分分布 -->
+        <div class="bg-gray-50 rounded-lg p-6 mb-8">
+          <h3 class="text-lg font-medium mb-4 text-left">答题分布</h3>
+          <div class="space-y-3">
+            <div class="text-left">
+              <div class="flex justify-between text-sm mb-1">
+                <span>完全不符合 (1分)</span>
+                <span id="dist-1">0题</span>
+              </div>
+              <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div id="dist-bar-1" class="h-full bg-gray-400 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="text-left">
+              <div class="flex justify-between text-sm mb-1">
+                <span>不太符合 (2分)</span>
+                <span id="dist-2">0题</span>
+              </div>
+              <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div id="dist-bar-2" class="h-full bg-blue-300 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="text-left">
+              <div class="flex justify-between text-sm mb-1">
+                <span>一般 (3分)</span>
+                <span id="dist-3">0题</span>
+              </div>
+              <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div id="dist-bar-3" class="h-full bg-primary/70 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="text-left">
+              <div class="flex justify-between text-sm mb-1">
+                <span>比较符合 (4分)</span>
+                <span id="dist-4">0题</span>
+              </div>
+              <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div id="dist-bar-4" class="h-full bg-primary rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="text-left">
+              <div class="flex justify-between text-sm mb-1">
+                <span>完全符合 (5分)</span>
+                <span id="dist-5">0题</span>
+              </div>
+              <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div id="dist-bar-5" class="h-full bg-success rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <button id="restart-btn" class="bg-primary hover:bg-primary/90 text-white font-medium py-3 px-8 rounded-lg btn-hover">
+          重新作答 <i class="fa fa-refresh ml-2"></i>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="bg-dark text-white py-6">
+    <div class="container mx-auto px-4 text-center">
+      <p class="text-gray-400">© 2025 学习行为调查 版权所有</p>
+      <p class="text-gray-500 text-sm mt-2">
+        <i class="fa fa-lock mr-1"></i> 本问卷仅用于研究目的，所有数据将严格保密
+      </p>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script>
+    // 题目数据
+    const quizQuestions = [
+      "1. 上课前，我会提前到教室",
+      "2. 上课前，我会关闭手机",
+      "3. 上课时，会想些别的事，以致老师讲解的许多内容，我似乎都没有听到",
+      "4. 上课时，我尽量集中注意听老师的讲解",
+      "5. 上课的教室比较明亮",
+      "6. 某些特别重要的或特别难学的章节，我会在课前预习",
+      "7. 我借阅过与本课程相关的书籍",
+      "8. 我阅读教材时会画线、做记号或批注",
+      "9. 做作业时，有些不好解答的题目，我会想法解答",
+      "10. 我和同学交流过与本课程相关的话题",
+      "11. 本课程的授课老师，仪容端庄，形象不错",
+      "12. 课间，我单独与本课程的老师交流过",
+      "13. 我有本课程的课堂笔记",
+      "14. 本课程的课堂上，我被老师提问过",
+      "15. 在校园里，我曾遇到过本课程的老师，并和他打过招呼",
+      "16. 在校园里，我曾遇到过本课程的老师，但没有和他打招呼",
+      "17. 我曾经把本课程学过的知识和生活中的事情联系起来过",
+      "18. 听老师讲课时，我总喜欢动笔记一些要点、例子等",
+      "19. 老师提问时，我期待自己被叫到发言",
+      "20. 在准备考试时，我特别希望这门课考出高分",
+      "21. 考试前，我整理笔记",
+      "22. 考试前，我复印过同学的笔记",
+      "23. 关于这门课，我询问过往届的学长",
+      "24. 本课程的课堂上，我主动发言过",
+      "25. 学习本课程，我偏重理解",
+      "26. 课后，我会把课堂上所学的内容再回顾一遍，对重点内容进行研读",
+      "27. 我喜欢老师讲的许多具体事例",
+      "28. 本课程的作业，我都按时上交"
+    ];
+
+    // 全局变量
+    let currentQuestionIndex = 0;
+    let userAnswers = new Array(quizQuestions.length).fill(null);
+    let startTime = 0;
+    let endTime = 0;
+
+    // DOM元素
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const startBtn = document.getElementById('start-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const prevBtn = document.getElementById('prev-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const questionText = document.getElementById('question-text');
+    const questionNumber = document.getElementById('question-number');
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const answeredCount = document.getElementById('answered-count');
+    const navbar = document.getElementById('navbar');
+
+    // 结果页面元素
+    const averageScore = document.getElementById('average-score');
+    const timeSpent = document.getElementById('time-spent');
+    const resultAnsweredCount = document.getElementById('result-answered-count');
+    const dist1 = document.getElementById('dist-1');
+    const dist2 = document.getElementById('dist-2');
+    const dist3 = document.getElementById('dist-3');
+    const dist4 = document.getElementById('dist-4');
+    const dist5 = document.getElementById('dist-5');
+    const distBar1 = document.getElementById('dist-bar-1');
+    const distBar2 = document.getElementById('dist-bar-2');
+    const distBar3 = document.getElementById('dist-bar-3');
+    const distBar4 = document.getElementById('dist-bar-4');
+    const distBar5 = document.getElementById('dist-bar-5');
+
+    // 初始化
+    function init() {
+      // 绑定事件监听
+      startBtn.addEventListener('click', startQuiz);
+      nextBtn.addEventListener('click', goToNextQuestion);
+      prevBtn.addEventListener('click', goToPrevQuestion);
+      submitBtn.addEventListener('click', showResult);
+      restartBtn.addEventListener('click', restartQuiz);
+      
+      // 选项点击事件
+      document.querySelectorAll('input[name="question"]').forEach(input => {
+        input.addEventListener('change', function() {
+          // 保存答案
+          userAnswers[currentQuestionIndex] = this.value;
+          
+          // 更新选项样式
+          document.querySelectorAll('input[name="question"]').forEach(item => {
+            const parent = item.closest('div');
+            if (item.checked) {
+              parent.classList.add('border-primary', 'bg-primary/5');
+              parent.classList.remove('border-gray-200');
+            } else {
+              parent.classList.add('border-gray-200');
+              parent.classList.remove('border-primary', 'bg-primary/5');
+            }
+          });
+          
+          // 更新答题统计
+          updateAnsweredCount();
+        });
+      });
+      
+      // 滚动监听，改变导航栏样式
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 10) {
+          navbar.classList.add('py-2', 'shadow');
+          navbar.classList.remove('py-3', 'shadow-sm');
+        } else {
+          navbar.classList.add('py-3', 'shadow-sm');
+          navbar.classList.remove('py-2', 'shadow');
+        }
+      });
+      
+      // 更新进度显示
+      updateProgress();
+    }
+
+    // 开始答题
+    function startQuiz() {
+      startScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      startTime = new Date().getTime();
+      loadQuestion(currentQuestionIndex);
+    }
+
+    // 加载题目
+    function loadQuestion(index) {
+      // 更新题目信息
+      questionText.textContent = quizQuestions[index];
+      questionNumber.textContent = `题目 ${index + 1}/${quizQuestions.length}`;
+      
+      // 重置选项选中状态
+      document.querySelectorAll('input[name="question"]').forEach(input => {
+        const parent = input.closest('div');
+        input.checked = (input.value === userAnswers[index]);
+        
+        // 更新选项样式
+        if (input.checked) {
+          parent.classList.add('border-primary', 'bg-primary/5');
+          parent.classList.remove('border-gray-200');
+        } else {
+          parent.classList.add('border-gray-200');
+          parent.classList.remove('border-primary', 'bg-primary/5');
+        }
+        
+        // 启用所有选项
+        input.disabled = false;
+      });
+      
+      // 更新按钮状态
+      updateButtons();
+      
+      // 更新进度
+      updateProgress();
+      
+      // 滚动到顶部
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 前往下一题
+    function goToNextQuestion() {
+      // 检查是否已选择答案
+      if (!userAnswers[currentQuestionIndex]) {
+        alert('请选择一个选项后再继续');
+        return;
+      }
+      
+      if (currentQuestionIndex < quizQuestions.length - 1) {
+        currentQuestionIndex++;
+        loadQuestion(currentQuestionIndex);
+      } else {
+        // 最后一题，直接提交
+        showResult();
+      }
+    }
+
+    // 前往上一题
+    function goToPrevQuestion() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        loadQuestion(currentQuestionIndex);
+      }
+    }
+
+    // 更新按钮状态
+    function updateButtons() {
+      // 上一题按钮
+      prevBtn.classList.toggle('hidden', currentQuestionIndex === 0);
+      
+      // 下一题和提交按钮
+      if (currentQuestionIndex === quizQuestions.length - 1) {
+        nextBtn.classList.add('hidden');
+        submitBtn.classList.remove('hidden');
+      } else {
+        nextBtn.classList.remove('hidden');
+        submitBtn.classList.add('hidden');
+      }
+    }
+
+    // 更新进度
+    function updateProgress() {
+      const totalCount = quizQuestions.length;
+      const answeredCountNum = userAnswers.filter(answer => answer !== null).length;
+      const progressPercentage = (answeredCountNum / totalCount) * 100;
+      
+      progressBar.style.width = `${progressPercentage}%`;
+      progressText.textContent = `${answeredCountNum}/${totalCount}`;
+      answeredCount.textContent = `已答: ${answeredCountNum}`;
+    }
+
+    // 更新答题统计
+    function updateAnsweredCount() {
+      updateProgress();
+    }
+function showResult() {
+  endTime = new Date().getTime();
+  const timeTaken = Math.floor((endTime - startTime) / 1000);
+  const minutes = Math.floor(timeTaken / 60);
+  const seconds = timeTaken % 60;function showResult() {
+  // 原有逻辑...
+  
+  // 计算总分数
+  let totalScore = 0;
+  userAnswers.forEach(answer => {
+    if (answer !== null) {
+      totalScore += parseInt(answer);
+    }
+  });
+  document.getElementById('total-score').textContent = totalScore;
+  
+  // 原有逻辑...
+}
+  
+  // 计算得分统计
+  let totalScore = 0;
+  const distribution = [0, 0, 0, 0, 0, 0]; // 索引0不用
+  
+  userAnswers.forEach(answer => {
+    if (answer !== null) {
+      const score = parseInt(answer);
+      totalScore += score;
+      distribution[score]++;
+    }
+  });
+  
+  const answeredCountNum = userAnswers.filter(answer => answer !== null).length;
+  const avgScore = answeredCountNum > 0 ? (totalScore / answeredCountNum).toFixed(1) : 0;
+  
+  // 计算百分比
+  const pct1 = (distribution[1] / answeredCountNum) * 100;
+  const pct2 = (distribution[2] / answeredCountNum) * 100;
+  const pct3 = (distribution[3] / answeredCountNum) * 100;
+  const pct4 = (distribution[4] / answeredCountNum) * 100;
+  const pct5 = (distribution[5] / answeredCountNum) * 100;
+  
+  // 更新结果页面
+  averageScore.textContent = avgScore;
+  timeSpent.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  resultAnsweredCount.textContent = answeredCountNum;
+  
+  // 更新分布统计
+  dist1.textContent = `${distribution[1]}题`;
+  dist2.textContent = `${distribution[2]}题`;
+  dist3.textContent = `${distribution[3]}题`;
+  dist4.textContent = `${distribution[4]}题`;
+  dist5.textContent = `${distribution[5]}题`;
+  
+  // 更新分布条
+  distBar1.style.width = `${pct1}%`;
+  distBar2.style.width = `${pct2}%`;
+  distBar3.style.width = `${pct3}%`;
+  distBar4.style.width = `${pct4}%`;
+  distBar5.style.width = `${pct5}%`;
+  
+  // 切换到结果页面
+  quizScreen.classList.add('hidden');
+  resultScreen.classList.remove('hidden');
+}
+
+    // 重新答题
+    function restartQuiz() {
+      currentQuestionIndex = 0;
+      userAnswers = new Array(quizQuestions.length).fill(null);
+      
+      // 重置进度条
+      progressBar.style.width = '0%';
+      progressText.textContent = `0/${quizQuestions.length}`;
+      answeredCount.textContent = `已答: 0`;
+      
+      resultScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+    }
+
+    // 初始化应用
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
